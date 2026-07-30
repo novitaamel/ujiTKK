@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Pramuka Aroma Challenge - TKK Pengamat</title>
+<style>
+  :root{
+    --bg-deep:#070c1a;
+    --bg-panel:#0f1b34;
+    --bg-panel-2:#122142;
+    --border-blue:#1f3a63;
+    --gold:#f0b429;
+    --gold-2:#e8961a;
+    --blue-accent:#3b82f6;
+    --green:#22c55e;
+    --red:#ef4444;
+    --text-main:#eaf0ff;
+    --text-dim:#8ea0c4;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;height:100%;
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    color:var(--text-main);
+    background:
+      radial-gradient(ellipse at 15% 20%, rgba(59,130,246,0.08), transparent 45%),
+      radial-gradient(ellipse at 85% 80%, rgba(240,180,41,0.06), transparent 45%),
+      var(--bg-deep);
+    min-height:100%;
+    overflow-x:hidden;
+  }
+  .screen{ display:none; min-height:100vh; padding:28px; position:relative; }
+  .screen.active{ display:block; animation:fadeIn .35s ease; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+
+  /* ---------- shared bits ---------- */
+  .badge{
+    display:flex; align-items:center; gap:10px;
+    background:var(--bg-panel); border:1px solid var(--border-blue);
+    border-radius:12px; padding:10px 18px;
+  }
+  .badge .icon-circle{
+    width:34px;height:34px;border-radius:50%;
+    border:1px solid var(--gold); display:flex; align-items:center; justify-content:center;
+    color:var(--gold); flex-shrink:0;
+  }
+  .badge-label{ font-size:11px; letter-spacing:.06em; color:var(--text-dim); text-transform:uppercase;}
+  .badge-value{ font-size:15px; font-weight:700; }
+
+  /* ---------- SCREEN 1: identitas ---------- */
+  #screen-start .top-row{
+    display:flex; justify-content:space-between; align-items:flex-start; max-width:1200px; margin:0 auto 10px;
+  }
+  #screen-start .rules-box{ max-width:300px; border-color:var(--border-blue); }
+  #screen-start .rules-box .icon-circle{ border-color:#3b82f6; color:#7db3ff; }
+  #screen-start .rules-title{ color:var(--gold); font-weight:700; font-size:14px; }
+  #screen-start .rules-text{ font-size:12.5px; color:var(--text-dim); line-height:1.5; margin-top:4px; }
+
+  .hero{ text-align:center; margin-top:10px; }
+  .fleur{ font-size:70px; color:var(--gold); text-shadow:0 0 25px rgba(240,180,41,.5); line-height:1;}
+  .hero h1{
+    font-size:52px; margin:14px 0 0; font-weight:800; letter-spacing:.01em;
+    background:linear-gradient(180deg,#fff,#b9c6de);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero h2{
+    font-size:44px; margin:2px 0 14px; font-weight:800;
+    background:linear-gradient(180deg,var(--gold),var(--gold-2));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero .sub-line{
+    display:inline-flex; align-items:center; gap:14px; color:var(--gold);
+    font-weight:700; letter-spacing:.15em; font-size:14px; margin-bottom:18px;
+  }
+  .sub-line::before, .sub-line::after{ content:""; width:60px; height:1px; background:var(--gold); }
+  .hero p{ color:var(--text-dim); margin:2px 0; font-size:15px; }
+
+  .card{
+    max-width:640px; margin:26px auto 0; background:rgba(15,27,52,.85);
+    border:1px solid var(--border-blue); border-radius:20px; padding:34px 40px 30px;
+    backdrop-filter:blur(6px);
+  }
+  .card-head{ display:flex; align-items:center; gap:12px; justify-content:center; margin-bottom:4px;}
+  .card-head .icon-circle{ width:32px;height:32px; border-color:#3b82f6; color:#7db3ff; }
+  .card-head span{ color:#5b9dff; font-weight:800; font-size:19px; }
+  .card p.desc{ text-align:center; color:var(--text-dim); font-size:13.5px; margin:6px 0 22px; }
+  label.field-label{ display:block; font-size:12px; letter-spacing:.08em; color:var(--text-dim); margin-bottom:8px; font-weight:700;}
+  .input-wrap{ position:relative; margin-bottom:22px; }
+  .input-wrap svg{ position:absolute; left:14px; top:50%; transform:translateY(-50%); }
+  #peserta-nama{
+    width:100%; padding:14px 14px 14px 42px; border-radius:10px;
+    background:#0b1730; border:1px solid #2a4a7c; color:var(--text-main); font-size:15px;
+    outline:none; transition:border-color .2s;
+  }
+  #peserta-nama:focus{ border-color:var(--blue-accent); box-shadow:0 0 0 3px rgba(59,130,246,.2); }
+  #peserta-nama::placeholder{ color:#5a6f92; }
+  .btn-gold{
+    width:100%; padding:16px; border:none; border-radius:10px; cursor:pointer;
+    background:linear-gradient(180deg,var(--gold),var(--gold-2)); color:#1a1200; font-weight:800; font-size:16px;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    box-shadow:0 6px 18px rgba(240,180,41,.25); transition:transform .15s, box-shadow .15s;
+  }
+  .btn-gold:hover{ transform:translateY(-1px); box-shadow:0 8px 22px rgba(240,180,41,.35); }
+  .btn-gold:disabled{ opacity:.5; cursor:not-allowed; transform:none; box-shadow:none; }
+  .foot-note{
+    display:flex; gap:8px; align-items:flex-start; margin-top:18px; color:var(--text-dim); font-size:12.5px; line-height:1.5;
+  }
+  .foot-note svg{ flex-shrink:0; margin-top:2px; color:#5b9dff; }
+  .err-msg{ color:#ff8080; font-size:12.5px; margin:-14px 0 16px; display:none; }
+
+  .page-footer{
+    text-align:center; margin-top:40px; padding-top:18px; border-top:1px solid var(--border-blue);
+    max-width:1200px; margin-left:auto; margin-right:auto; color:var(--text-dim); font-size:12.5px;
+    display:flex; justify-content:center; gap:14px; align-items:center;
+  }
+  .page-footer .gold-mark{ color:var(--gold); }
+
+  /* ---------- SCREEN 2: ujian ---------- */
+  #screen-exam .top-bar{
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;
+    max-width:1300px; margin:0 auto 18px;
+  }
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .brand .fleur-sm{ font-size:34px; color:var(--gold); }
+  .brand-title{ font-weight:800; font-size:19px; color:var(--gold); line-height:1.2;}
+  .brand-sub{ font-size:12px; color:var(--text-dim); }
+
+  .stat-badges{ display:flex; gap:12px; flex-wrap:wrap; }
+  .stat-badge{ background:var(--bg-panel); border:1px solid var(--border-blue); border-radius:12px; padding:8px 18px; min-width:110px; }
+  .stat-badge .lbl{ font-size:10.5px; color:var(--text-dim); letter-spacing:.06em; display:flex; align-items:center; gap:6px; }
+  .stat-badge .val{ font-size:19px; font-weight:800; margin-top:2px; }
+  .timer-bar{ height:4px; background:#1a2c4d; border-radius:3px; margin-top:8px; overflow:hidden; }
+  .timer-fill{ height:100%; background:linear-gradient(90deg,#3b82f6,#7db3ff); transition:width 1s linear; }
+  .score-val{ color:var(--gold); }
+  .sound-btn{ background:var(--bg-panel); border:1px solid var(--border-blue); border-radius:10px; width:42px;height:42px; display:flex; align-items:center; justify-content:center; color:var(--text-dim); cursor:pointer;}
+
+  .progress-row{
+    max-width:1300px; margin:0 auto 18px; background:var(--bg-panel); border:1px solid var(--border-blue);
+    border-radius:14px; padding:16px 22px; display:flex; align-items:center; gap:20px; flex-wrap:wrap;
+  }
+  .progress-label{ font-size:11px; color:var(--text-dim); letter-spacing:.06em; }
+  .progress-count{ font-size:20px; font-weight:800; color:var(--gold); margin-top:2px;}
+  .hex-list{ display:flex; gap:10px; flex-wrap:wrap; }
+  .hex{
+    width:38px;height:38px; border-radius:10px; border:1px solid var(--border-blue); background:#0b1730;
+    display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:var(--text-dim);
+    position:relative; transition:all .2s;
+  }
+  .hex.done-correct{ border-color:var(--green); color:var(--green); background:rgba(34,197,94,.08); }
+  .hex.done-wrong{ border-color:var(--red); color:var(--red); background:rgba(239,68,68,.08); }
+  .hex .mark{ position:absolute; top:-6px; right:-6px; font-size:12px; }
+
+  .main-grid{ max-width:1300px; margin:0 auto; display:grid; grid-template-columns:1fr 380px; gap:22px; align-items:start; }
+  .code-grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:16px; }
+  .code-box{
+    background:var(--bg-panel); border:1px solid var(--border-blue); border-radius:14px; padding:16px 12px;
+    text-align:center; cursor:pointer; transition:all .2s; position:relative;
+  }
+  .code-box:hover{ border-color:#3b82f6; }
+  .code-box.active{ border-color:var(--blue-accent); box-shadow:0 0 0 3px rgba(59,130,246,.2); }
+  .code-box.correct{ border-color:var(--green); }
+  .code-box.wrong{ border-color:var(--red); }
+  .code-letter{ color:var(--gold); font-weight:800; font-size:15px; margin-bottom:8px; }
+  .code-box.correct .code-letter{ color:var(--green); }
+  .code-box.wrong .code-letter{ color:var(--red); }
+  .status-icon{ font-size:22px; margin-bottom:6px; height:26px; display:flex; align-items:center; justify-content:center;}
+  .code-input{
+    width:100%; text-align:center; background:#0b1730; border:1px solid #2a4a7c; border-radius:8px;
+    color:var(--text-main); font-size:16px; font-weight:700; padding:8px 4px; outline:none;
+  }
+  .code-input:focus{ border-color:var(--blue-accent); }
+  .code-input:disabled{ opacity:.85; }
+  .code-hint{ font-size:9.5px; color:var(--text-dim); margin-top:6px; letter-spacing:.02em; }
+
+  .side-panel{
+    background:var(--bg-panel-2); border:1px solid var(--blue-accent); border-radius:16px; padding:26px; text-align:center;
+    box-shadow:0 0 30px rgba(59,130,246,.12); position:sticky; top:20px;
+  }
+  .side-panel .code-title{ font-weight:800; font-size:19px; color:#fff; }
+  .side-panel .code-title span{ color:var(--gold); }
+  .side-panel .jawab-label{ font-size:11px; color:var(--text-dim); letter-spacing:.08em; margin-top:14px; }
+  .side-panel .jawab-val{ font-size:32px; font-weight:800; margin:4px 0 10px; }
+  .bottle-wrap{ display:flex; justify-content:center; margin:12px 0; }
+  .aroma-name{ font-weight:800; font-size:18px; letter-spacing:.04em; margin-top:8px; text-transform:uppercase; }
+  .result-box{
+    margin-top:16px; border-radius:10px; padding:12px; font-weight:800; font-size:15px;
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+  }
+  .result-box.ok{ background:rgba(34,197,94,.12); color:var(--green); border:1px solid rgba(34,197,94,.4); }
+  .result-box.bad{ background:rgba(239,68,68,.12); color:var(--red); border:1px solid rgba(239,68,68,.4); }
+  .result-box .pts{ font-size:13px; }
+  .enter-hint{ margin-top:14px; font-size:12px; color:var(--text-dim); }
+  .enter-hint kbd{ background:#1a2c4d; border:1px solid #33507d; border-radius:5px; padding:2px 8px; color:#dce6ff; }
+  .side-panel .placeholder-txt{ color:var(--text-dim); font-size:13.5px; line-height:1.6; margin-top:30px;}
+
+  .bottom-bar{
+    max-width:1300px; margin:20px auto 0; display:flex; justify-content:space-between; align-items:center;
+    background:var(--bg-panel); border:1px solid var(--border-blue); border-radius:14px; padding:16px 22px; flex-wrap:wrap; gap:14px;
+  }
+  .petunjuk{ display:flex; gap:10px; align-items:flex-start; color:var(--text-dim); font-size:12.5px; max-width:640px; line-height:1.5;}
+  .petunjuk b{ color:#f4d35e; }
+  .btn-end{
+    background:transparent; border:1px solid #e05a5a; color:#ff8080; font-weight:700; font-size:14px;
+    padding:12px 22px; border-radius:10px; cursor:pointer; display:flex; align-items:center; gap:8px; transition:.2s;
+  }
+  .btn-end:hover{ background:rgba(224,90,90,.1); }
+
+  /* ---------- SCREEN 3: modal ---------- */
+  #screen-result{ min-height:100vh; }
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(4,8,18,.75); backdrop-filter:blur(4px);
+    display:flex; align-items:center; justify-content:center; z-index:50;
+  }
+  .modal-box{
+    background:var(--bg-panel); border:1px solid var(--border-blue); border-radius:20px; padding:40px 46px;
+    text-align:center; max-width:420px; width:90%; animation:popIn .3s ease;
+  }
+  @keyframes popIn{ from{ transform:scale(.92); opacity:0;} to{ transform:scale(1); opacity:1;} }
+  .modal-emoji{ font-size:44px; margin-bottom:10px; }
+  .modal-box h2{ margin:0 0 6px; font-size:24px; }
+  .modal-box .peserta-line{ color:var(--gold); font-weight:700; font-size:15px; margin-bottom:4px; }
+  .modal-box .sub{ color:var(--text-dim); font-size:13.5px; margin-bottom:22px; }
+  .result-stats{ display:flex; gap:12px; margin-bottom:26px; }
+  .result-stats .stat{
+    flex:1; background:#0b1730; border:1px solid var(--border-blue); border-radius:12px; padding:16px 6px;
+  }
+  .result-stats .stat .num{ font-size:24px; font-weight:800; color:var(--gold); }
+  .result-stats .stat .lbl{ font-size:11px; color:var(--text-dim); margin-top:4px; letter-spacing:.05em; }
+  .btn-again{
+    width:100%; padding:15px; border:none; border-radius:10px; cursor:pointer;
+    background:linear-gradient(180deg,var(--gold),var(--gold-2)); color:#1a1200; font-weight:800; font-size:15px;
+  }
+
+  @media (max-width:900px){
+    .main-grid{ grid-template-columns:1fr; }
+    .code-grid{ grid-template-columns:repeat(3,1fr); }
+    #screen-start .top-row{ flex-direction:column; gap:12px; }
+    .hero h1{ font-size:36px;} .hero h2{ font-size:30px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ SCREEN 1: IDENTITAS ============ -->
+<section id="screen-start" class="screen active">
+  <div class="top-row">
+    <div class="badge">
+      <div class="icon-circle">🧭</div>
+      <div>
+        <div class="badge-label">ROOM A</div>
+        <div class="badge-value">MEMORY POS</div>
+      </div>
+    </div>
+    <div class="badge rules-box" style="flex-direction:column; align-items:flex-start; gap:6px;">
+      <div style="display:flex; gap:10px; align-items:center;">
+        <div class="icon-circle" style="width:28px;height:28px;">⏱</div>
+        <div class="rules-title">ATURAN UJIAN</div>
+      </div>
+      <div class="rules-text">
+        Pilih jawaban (1-15) untuk setiap kode aroma.<br>
+        Tekan <b style="color:#fff;">ENTER</b> untuk submit jawaban.
+      </div>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="fleur">⚜</div>
+    <h1>UJI TKK PENGAMAT</h1>
+    <h2>PRAMUKA AROMA CHALLENGE</h2>
+    <div class="sub-line">PENGUJI : KAK AMEL COMEL</div>
+    <p>Uji kemampuan Anda dalam mengenali 15 aroma.</p>
+    <p>Waktu ujian: 10 menit</p>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="icon-circle">👤</div>
+      <span>IDENTITAS PESERTA</span>
+    </div>
+    <p class="desc">Silakan masukkan nama Anda untuk memulai ujian.</p>
+
+    <label class="field-label">NAMA PESERTA</label>
+    <div class="input-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b9dff" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+      <input id="peserta-nama" type="text" placeholder="Masukkan nama Anda..." maxlength="40">
+    </div>
+    <div class="err-msg" id="err-nama">Nama tidak boleh kosong.</div>
+
+    <button class="btn-gold" id="btn-mulai">▶ MULAI UJIAN</button>
+
+    <div class="foot-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-4z"/></svg>
+      <div>Pastikan nama yang Anda masukkan sudah benar.<br>Setelah ujian dimulai, waktu akan berjalan otomatis.</div>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span class="gold-mark">⚜</span>
+    <span>PRAMUKA AROMA CHALLENGE - TKK PENGAMAT</span>
+    <span>|</span>
+    <span>Selamat mengikuti ujian dan semoga sukses!</span>
+  </div>
+</section>
+
+<!-- ============ SCREEN 2: UJIAN ============ -->
+<section id="screen-exam" class="screen">
+  <div class="top-bar">
+    <div class="brand">
+      <div class="fleur-sm">⚜</div>
+      <div>
+        <div class="brand-title">PRAMUKA AROMA CHALLENGE</div>
+        <div class="brand-sub">TKK PENGAMAT</div>
+      </div>
+    </div>
+    <div class="stat-badges">
+      <div class="stat-badge">
+        <div class="lbl">ROOM</div>
+        <div class="val">A</div>
+      </div>
+      <div class="stat-badge">
+        <div class="lbl">⏱ WAKTU TERSISA</div>
+        <div class="val" id="timer-val">10:00</div>
+        <div class="timer-bar"><div class="timer-fill" id="timer-fill" style="width:100%"></div></div>
+      </div>
+      <div class="stat-badge">
+        <div class="lbl">🏆 SCORE</div>
+        <div class="val score-val" id="score-val">0</div>
+        <div style="font-size:10.5px; color:var(--text-dim); margin-top:2px;">BENAR: <span id="benar-val">0</span> / 15</div>
+      </div>
+    </div>
+    <div class="sound-btn">🔊</div>
+  </div>
+
+  <div class="progress-row">
+    <div>
+      <div class="progress-label">PROGRESS</div>
+      <div class="progress-count"><span id="progress-count">0</span> / 15</div>
+    </div>
+    <div class="hex-list" id="hex-list"></div>
+  </div>
+
+  <div class="main-grid">
+    <div class="code-grid" id="code-grid"></div>
+
+    <div class="side-panel" id="side-panel">
+      <div class="placeholder-txt">Pilih salah satu kode di sebelah kiri,<br>lalu masukkan jawaban Anda (1–15)<br>dan tekan <kbd style="background:#1a2c4d; border:1px solid #33507d; border-radius:5px; padding:2px 8px; color:#dce6ff;">ENTER</kbd>.</div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="petunjuk">
+      💡 <span><b>PETUNJUK:</b> Ingat aroma pada setiap kode (1-15) di memory pos. Kemudian masukkan nomor yang sesuai untuk setiap kode aroma.</span>
+    </div>
+    <button class="btn-end" id="btn-akhiri">AKHIRI UJIAN ⏻</button>
+  </div>
+</section>
+
+<!-- ============ SCREEN 3: HASIL ============ -->
+<section id="screen-result" class="screen">
+  <div class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-emoji">🏁</div>
+      <h2>Ujian Selesai!</h2>
+      <div class="peserta-line" id="hasil-nama">Peserta: -</div>
+      <div class="sub">Terus berlatih mengingat aroma di setiap pos.</div>
+      <div class="result-stats">
+        <div class="stat"><div class="num" id="hasil-skor">0</div><div class="lbl">SKOR</div></div>
+        <div class="stat"><div class="num" id="hasil-benar">0</div><div class="lbl">BENAR</div></div>
+        <div class="stat"><div class="num" id="hasil-dikerjakan">0/15</div><div class="lbl">DIKERJAKAN</div></div>
+      </div>
+      <button class="btn-again" id="btn-lagi">Main Lagi</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  // ---------- DATA ----------
+  const LETTERS = ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O'];
+  const AROMA_NAMES = {
+    1:'Kayu Putih', 2:'Minyak Telon', 3:'Bawang Putih', 4:'Jahe', 5:'Kunyit',
+    6:'Leci', 7:'Cake', 8:'Powder', 9:'Kopi', 10:'Sabun Mandi',
+    11:'Teh', 12:'Bensin', 13:'Bawang Merah', 14:'Kencur', 15:'Terasi'
+  };
+  const CORRECT = { A:7, B:12, C:10, D:9, E:4, F:1, G:2, H:5, I:11, J:8, K:3, L:13, M:6, N:14, O:15 };
+  const AROMA_COLOR = {
+    'Kayu Putih':'#7fd1c0', 'Minyak Telon':'#a8d08d', 'Bawang Putih':'#f0ead6', Jahe:'#d2a679', Kunyit:'#f2a93b',
+    Leci:'#e8899a', Cake:'#f5deb3', Powder:'#f7d9e3', Kopi:'#6f4a2f', 'Sabun Mandi':'#a8d8ea',
+    Teh:'#b5762c', Bensin:'#c9a83c', 'Bawang Merah':'#a85b7a', Kencur:'#e0c9a6', Terasi:'#6b3a3a'
+  };
+
+  const TOTAL_TIME = 10*60;
+  let state = {
+    nama:'', score:0, benar:0, answered:0,
+    results:{}, timeLeft: TOTAL_TIME, timerId:null, activeLetter:null, ended:false
+  };
+
+  const $ = id => document.getElementById(id);
+
+  function showScreen(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    $(id).classList.add('active');
+  }
+
+  // ---------- SCREEN 1 -> START ----------
+  $('btn-mulai').addEventListener('click', startExam);
+  $('peserta-nama').addEventListener('keydown', e=>{ if(e.key==='Enter') startExam(); });
+
+  function startExam(){
+    const nama = $('peserta-nama').value.trim();
+    if(!nama){ $('err-nama').style.display='block'; return; }
+    $('err-nama').style.display='none';
+    state.nama = nama;
+    buildExamUI();
+    showScreen('screen-exam');
+    startTimer();
+  }
+
+  // ---------- BUILD EXAM GRID ----------
+  function buildExamUI(){
+    const hexList = $('hex-list');
+    const codeGrid = $('code-grid');
+    hexList.innerHTML=''; codeGrid.innerHTML='';
+
+    LETTERS.forEach(letter=>{
+      // hex progress marker
+      const hex = document.createElement('div');
+      hex.className='hex'; hex.id='hex-'+letter;
+      hex.innerHTML = letter;
+      hexList.appendChild(hex);
+
+      // code box
+      const box = document.createElement('div');
+      box.className='code-box'; box.id='box-'+letter;
+      box.innerHTML = `
+        <div class="code-letter">${letter}</div>
+        <div class="status-icon" id="status-${letter}"></div>
+        <input class="code-input" id="input-${letter}" type="number" min="1" max="15" placeholder="" autocomplete="off">
+        <div class="code-hint">MASUKKAN ANGKA (1-15)</div>
+      `;
+      codeGrid.appendChild(box);
+    });
+
+    LETTERS.forEach(letter=>{
+      const input = $('input-'+letter);
+      const box = $('box-'+letter);
+      box.addEventListener('click', ()=>{ if(!state.results[letter]) input.focus(); });
+      input.addEventListener('focus', ()=>selectLetter(letter));
+      input.addEventListener('input', ()=>{
+        if(!state.results[letter]) renderPreviewPanel(letter, input.value);
+      });
+      input.addEventListener('keydown', e=>{
+        if(e.key==='Enter'){ submitAnswer(letter); }
+      });
+    });
+
+    updateStats();
+  }
+
+  function selectLetter(letter){
+    state.activeLetter = letter;
+    document.querySelectorAll('.code-box').forEach(b=>b.classList.remove('active'));
+    if(!state.results[letter]) $('box-'+letter).classList.add('active');
+    if(state.results[letter]){
+      renderSidePanel(letter, state.results[letter]);
+    } else {
+      renderPreviewPanel(letter, $('input-'+letter).value);
+    }
+  }
+
+  function renderPreviewPanel(letter, valStr){
+    const panel = $('side-panel');
+    const val = parseInt(valStr, 10);
+
+    if(!val || val<1 || val>15){
+      panel.innerHTML = `
+        <div class="code-title">KODE <span>${letter}</span></div>
+        <div class="placeholder-txt">Masukkan angka 1–15 sesuai<br>aroma yang Anda cium,<br>lalu tekan <kbd style="background:#1a2c4d; border:1px solid #33507d; border-radius:5px; padding:2px 8px; color:#dce6ff;">ENTER</kbd> untuk submit.</div>
+      `;
+      return;
+    }
+
+    const aromaName = AROMA_NAMES[val];
+    const color = AROMA_COLOR[aromaName] || '#e8b464';
+
+    panel.innerHTML = `
+      <div class="code-title">KODE <span>${letter}</span></div>
+      <div class="jawab-label">JAWABAN ANDA</div>
+      <div class="jawab-val">${val}</div>
+      <div class="bottle-wrap">${bottleSvg(color)}</div>
+      <div class="aroma-name" style="color:${color}">${aromaName}</div>
+      <div class="enter-hint">Yakin dengan jawaban ini? Tekan <kbd>ENTER</kbd> untuk submit jawaban.</div>
+    `;
+  }
+
+  function submitAnswer(letter){
+    if(state.results[letter] || state.ended) return;
+    const input = $('input-'+letter);
+    const val = parseInt(input.value, 10);
+    if(!val || val<1 || val>15) { input.style.borderColor = 'var(--red)'; return; }
+
+    const isCorrect = (val === CORRECT[letter]);
+    state.results[letter] = { val, isCorrect };
+    state.answered++;
+    if(isCorrect){ state.score += 10; state.benar++; }
+
+    isCorrect ? playCorrectSound() : playWrongSound();
+
+    // update box UI
+    const box = $('box-'+letter);
+    box.classList.remove('active');
+    box.classList.add(isCorrect ? 'correct' : 'wrong');
+    input.disabled = true;
+    $('status-'+letter).textContent = isCorrect ? '✅' : '❌';
+
+    // update hex
+    const hex = $('hex-'+letter);
+    hex.classList.add(isCorrect ? 'done-correct' : 'done-wrong');
+    hex.innerHTML = letter + `<span class="mark">${isCorrect?'✅':'❌'}</span>`;
+
+    renderSidePanel(letter, state.results[letter]);
+    updateStats();
+
+    // move focus to next unanswered box
+    const idx = LETTERS.indexOf(letter);
+    for(let i=1;i<=LETTERS.length;i++){
+      const next = LETTERS[(idx+i)%LETTERS.length];
+      if(!state.results[next]){ setTimeout(()=>$('input-'+next).focus(), 60); break; }
+    }
+
+    if(state.answered === 15){ setTimeout(()=>endExam(), 500); }
+  }
+
+  function renderSidePanel(letter, result){
+    const aromaNum = CORRECT[letter];
+    const aromaName = AROMA_NAMES[aromaNum];
+    const color = AROMA_COLOR[aromaName] || '#e8b464';
+    const panel = $('side-panel');
+
+    let resultHtml = '';
+    if(result){
+      if(result.isCorrect){
+        resultHtml = `<div class="result-box ok">✅ BENAR!<span class="pts">+10 POINT</span></div>`;
+      } else {
+        resultHtml = `<div class="result-box bad">❌ SALAH<span class="pts">Jawaban benar: ${aromaNum} (${aromaName})</span></div>`;
+      }
+    }
+
+    panel.innerHTML = `
+      <div class="code-title">KODE <span>${letter}</span></div>
+      <div class="jawab-label">JAWABAN ANDA</div>
+      <div class="jawab-val">${result ? result.val : (document.getElementById('input-'+letter)?.value || '—')}</div>
+      <div class="bottle-wrap">${bottleSvg(color)}</div>
+      <div class="aroma-name" style="color:${color}">${aromaName}</div>
+      ${resultHtml}
+      ${result ? `<div class="enter-hint">Lanjut ke kode berikutnya...</div>` : `<div class="enter-hint">Tekan <kbd>ENTER</kbd> untuk submit jawaban</div>`}
+    `;
+  }
+
+  // ---------- SOUND EFFECTS ----------
+  let audioCtx;
+  function getAudioCtx(){
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+  function playTone(freq, duration, type, startDelay, volume){
+    try{
+      const ctx = getAudioCtx();
+      const startTime = ctx.currentTime + (startDelay||0);
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(volume||0.18, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime+duration);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(startTime); osc.stop(startTime+duration);
+    }catch(e){ /* audio not available, ignore silently */ }
+  }
+  function playCorrectSound(){
+    // ceria, nada naik (benar)
+    playTone(784, 0.14, 'sine', 0);
+    playTone(1047, 0.18, 'sine', 0.11);
+  }
+  function playWrongSound(){
+    // nada rendah, terkesan "buzz" (salah)
+    playTone(220, 0.28, 'sawtooth', 0, 0.14);
+    playTone(160, 0.3, 'sawtooth', 0.05, 0.12);
+  }
+
+  function bottleSvg(color){
+    return `<svg width="90" height="120" viewBox="0 0 90 120" fill="none">
+      <rect x="38" y="4" width="14" height="14" rx="2" fill="#b98a3a"/>
+      <rect x="34" y="16" width="22" height="8" rx="2" fill="#8a6428"/>
+      <path d="M30 26h30l4 12v66a6 6 0 0 1-6 6H32a6 6 0 0 1-6-6V38z" fill="${color}" fill-opacity="0.85" stroke="${color}" stroke-width="2"/>
+      <rect x="26" y="36" width="38" height="10" fill="#0d1730" fill-opacity="0.35"/>
+    </svg>`;
+  }
+
+  function updateStats(){
+    $('score-val').textContent = state.score;
+    $('benar-val').textContent = state.benar;
+    $('progress-count').textContent = state.answered;
+  }
+
+  // ---------- TIMER ----------
+  function startTimer(){
+    updateTimerDisplay();
+    state.timerId = setInterval(()=>{
+      state.timeLeft--;
+      updateTimerDisplay();
+      if(state.timeLeft<=0){ clearInterval(state.timerId); endExam(); }
+    },1000);
+  }
+  function updateTimerDisplay(){
+    const m = Math.floor(state.timeLeft/60).toString().padStart(2,'0');
+    const s = (state.timeLeft%60).toString().padStart(2,'0');
+    $('timer-val').textContent = `${m}:${s}`;
+    $('timer-fill').style.width = (state.timeLeft/TOTAL_TIME*100)+'%';
+  }
+
+  // ---------- END EXAM ----------
+  $('btn-akhiri').addEventListener('click', endExam);
+
+  function endExam(){
+    if(state.ended) return;
+    state.ended = true;
+    clearInterval(state.timerId);
+
+    $('hasil-nama').textContent = 'Peserta: ' + state.nama;
+    $('hasil-skor').textContent = state.score;
+    $('hasil-benar').textContent = state.benar;
+    $('hasil-dikerjakan').textContent = state.answered + '/15';
+
+    showScreen('screen-result');
+  }
+
+  $('btn-lagi').addEventListener('click', ()=>{
+    // reset state
+    clearInterval(state.timerId);
+    state = { nama:'', score:0, benar:0, answered:0, results:{}, timeLeft:TOTAL_TIME, timerId:null, activeLetter:null, ended:false };
+    $('peserta-nama').value='';
+    $('err-nama').style.display='none';
+    showScreen('screen-start');
+  });
+</script>
+</body>
+</html>
